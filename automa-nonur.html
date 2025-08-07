@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC旗舰店</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        /* 顶部栏 */
+        .chat-header {
+            background: linear-gradient(to right, #ff5000, #ff8000);
+            color: white;
+            padding: 18px 25px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            font-size: 20px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header-info {
+            flex: 1;
+        }
+        
+        .header-info h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+        
+        .header-info p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #4cff4c;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f8f9fc;
+            display: flex;
+            flex-direction: column;
+            background-image: radial-gradient(#e1e5f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .message {
+            max-width: 85%;
+            margin-bottom: 22px;
+            position: relative;
+            animation: fadeIn 0.4s ease-out;
+            line-height: 1.55;
+            font-size: 15px;
+            display: flex;
+            transition: transform 0.3s;
+        }
+        
+        .message:hover {
+            transform: translateX(3px);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: white;
+            flex-shrink: 0;
+            margin: 0 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .user-message .message-avatar {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+        }
+        
+        .bot-message .message-avatar,
+        .agent-message .message-avatar {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        }
+        
+        .message-content {
+            padding: 14px 18px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+            position: relative;
+            max-width: calc(100% - 60px);
+            transition: all 0.3s;
+        }
+        
+        .user-message .message-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            color: #333;
+            border: 1px solid #e8ebf5;
+            border-radius: 12px 4px 12px 12px;
+        }
+        
+        .user-message .message-content::after {
+            content: "";
+            position: absolute;
+            right: -8px;
+            top: 16px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-left: 10px solid #ffffff;
+            border-bottom: 8px solid transparent;
+        }
+        
+        .bot-message .message-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f7ff 100%);
+            color: #333;
+            border: 1px solid #e0e5ff;
+            border-radius: 4px 12px 12px 12px;
+        }
+        
+        .bot-message .message-content::before {
+            content: "";
+            position: absolute;
+            left: -8px;
+            top: 16px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-right: 10px solid #ffffff;
+            border-bottom: 8px solid transparent;
+        }
+        
+        .agent-message .message-content {
+            background: linear-gradient(135deg, #fff9e6 0%, #fff4d9 100%);
+            border: 1px solid #ffdf9e;
+            border-radius: 4px 12px 12px 12px;
+        }
+        
+        .agent-message .message-content::before {
+            content: "";
+            position: absolute;
+            left: -8px;
+            top: 16px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-right: 10px solid #fff9e6;
+            border-bottom: 8px solid transparent;
+        }
+        
+        /* 新增：系统提示样式 */
+        .system-notification {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin: 15px 0;
+            padding: 5px;
+            font-style: italic;
+            position: relative;
+        }
+        
+        .system-notification::before,
+        .system-notification::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #ccc, transparent);
+        }
+        
+        .system-notification::before {
+            left: 0;
+        }
+        
+        .system-notification::after {
+            right: 0;
+        }
+        
+        .chat-input-area {
+            padding: 18px 20px;
+            background-color: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .input-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+        
+        #user-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s;
+            height: 50px;
+            background: #f9fafd;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.03);
+        }
+        
+        #user-input:focus {
+            border-color: #ff8000;
+            box-shadow: 0 0 0 3px rgba(255, 128, 0, 0.2);
+        }
+        
+        #send-btn {
+            background: linear-gradient(to right, #ff5000, #ff8000);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(255, 128, 0, 0.3);
+        }
+        
+        #send-btn:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 128, 0, 0.4);
+        }
+        
+        #send-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .typing-indicator {
+            display: none;
+            background-color: #fff;
+            color: #333;
+            align-self: flex-start;
+            padding: 14px 18px;
+            border-radius: 8px;
+            border: 1px solid #e5e5e5;
+            margin-bottom: 15px;
+            font-size: 14px;
+            margin-left: 52px;
+            max-width: 85%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 0.3s;
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            float: left;
+            margin: 0 3px;
+            background-color: #888;
+            display: block;
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+        
+        .typing-indicator span:nth-of-type(1) {
+            animation: typing 1.2s infinite;
+        }
+        
+        .typing-indicator span:nth-of-type(2) {
+            animation: typing 1.2s infinite 0.2s;
+        }
+        
+        .typing-indicator span:nth-of-type(3) {
+            animation: typing 1.2s infinite 0.4s;
+        }
+        
+        @keyframes typing {
+            0% { opacity: 0.4; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-3px); }
+            100% { opacity: 0.4; transform: translateY(0); }
+        }
+        
+        .input-hint {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+            pointer-events: none;
+            transition: all 0.3s;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: calc(100% - 70px);
+            font-style: italic;
+        }
+        
+        #user-input:focus + .input-hint,
+        #user-input:not(:placeholder-shown) + .input-hint {
+            opacity: 0;
+            transform: translateY(-50%) scale(0.9);
+        }
+        
+        .transfer-btn-container {
+            margin-top: 15px;
+            text-align: center;
+            animation: fadeIn 0.5s;
+            margin-left: 52px;
+        }
+        
+        .transfer-btn {
+            background: linear-gradient(to right, #ff5000, #ff8000);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(255, 128, 0, 0.35);
+        }
+        
+        .transfer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 128, 0, 0.45);
+        }
+        
+        .transfer-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .session-ended-message {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fc;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            .chat-container {
+                height: 95vh;
+                border-radius: 14px;
+                max-width: 100%;
+            }
+            
+            .message {
+                max-width: 90%;
+                font-size: 14px;
+            }
+            
+            .chat-header {
+                padding: 15px 18px;
+            }
+            
+            .avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            .header-info h1 {
+                font-size: 18px;
+            }
+            
+            .header-info p {
+                font-size: 12px;
+            }
+            
+            #user-input {
+                height: 46px;
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+            
+            #send-btn {
+                width: 46px;
+                height: 46px;
+                font-size: 18px;
+            }
+            
+            .input-hint {
+                font-size: 14px;
+            }
+            
+            .transfer-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .message-avatar {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+            
+            .typing-indicator {
+                margin-left: 48px;
+                font-size: 13px;
+                padding: 12px 16px;
+            }
+            
+            .transfer-btn-container {
+                margin-left: 48px;
+            }
+            
+            .message-content {
+                padding: 12px 16px;
+            }
+            
+            .chat-messages {
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .message {
+                max-width: 95%;
+            }
+            
+            .header-info h1 {
+                font-size: 16px;
+            }
+            
+            .transfer-btn {
+                padding: 10px 18px;
+            }
+            
+            .status-indicator {
+                font-size: 12px;
+                padding: 4px 10px;
+            }
+        }
+        
+        /* 滚动条样式 */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 4px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="avatar">ABC</div>
+            <div class="header-info">
+                <h1>ABC旗舰店</h1>
+                <p>专业客服为您提供贴心服务</p>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>在线</span>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot-message">
+                <div class="message-avatar">ABC</div>
+                <div class="message-content">
+                    您好，在线智能客服为您服务！
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <div class="chat-input-area" id="chat-input-area">
+            <div class="input-container">
+                <input type="text" id="user-input" placeholder="">
+                <div class="input-hint" id="input-hint">我收到的相机怎么对不上焦啊？两个月后的旅行我还得用它拍照呢。</div>
+                <button id="send-btn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const inputHint = document.getElementById('input-hint');
+        const chatInputArea = document.getElementById('chat-input-area');
+        
+        // 预设问题
+        const presetQuestions = [
+            "我收到的相机怎么对不上焦啊？两个月后的旅行我还得用它拍照呢。",
+            "转人工"
+        ];
+        
+        // 当前预设问题索引
+        let currentPresetIndex = 0;
+        
+        // 对话状态
+        let chatState = 'initial'; // initial, user_question, transfer
+        
+        // 是否转人工状态
+        let isTransferred = false;
+        
+        // 是否已显示抱歉消息
+        let hasApologized = false;
+        
+        // 发送消息函数
+        function sendMessage() {
+            let message = userInput.value.trim();
+            
+            // 如果输入框为空，发送当前预设问题
+            if (message === '' && !isTransferred) {
+                message = presetQuestions[currentPresetIndex];
+            }
+            
+            if (message === '') return;
+            
+            // 添加用户消息
+            addMessage(message, 'user');
+            userInput.value = '';
+            
+            // 处理消息
+            processUserMessage(message);
+        }
+        
+        // 更新输入提示
+        function updateInputHint() {
+            // 转人工后不再显示输入提示
+            if (isTransferred) return;
+            
+            currentPresetIndex = (currentPresetIndex + 1) % presetQuestions.length;
+            inputHint.textContent = presetQuestions[currentPresetIndex];
+        }
+        
+        // 添加转人工按钮
+        function addTransferButton() {
+            const btnContainer = document.createElement('div');
+            btnContainer.className = 'transfer-btn-container';
+            
+            const btn = document.createElement('button');
+            btn.className = 'transfer-btn';
+            btn.innerHTML = '<i class="fas fa-user-headset"></i> 联系人工客服';
+            
+            btn.addEventListener('click', function() {
+                // 添加用户消息（模拟用户点击）
+                addMessage('转人工', 'user');
+                
+                // 处理转人工
+                transferToAgent();
+                
+                // 移除按钮
+                btnContainer.remove();
+            });
+            
+            btnContainer.appendChild(btn);
+            chatMessages.appendChild(btnContainer);
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 添加系统提示
+        function addSystemNotification(text) {
+            const notification = document.createElement('div');
+            notification.className = 'system-notification';
+            notification.textContent = text;
+            chatMessages.appendChild(notification);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 转人工处理
+        function transferToAgent() {
+            // 设置转人工状态
+            isTransferred = true;
+            
+            // 移除输入提示
+            inputHint.style.display = 'none';
+            
+            // 显示机器人正在输入
+            showTypingIndicator();
+            
+            // 第一步：添加系统提示（2秒后）
+            setTimeout(() => {
+                hideTypingIndicator();
+                addSystemNotification('人工客服 小苏 将为您服务');
+                
+                // 第二步：添加人工客服消息（再2秒后）
+                setTimeout(() => {
+                    addAgentMessage('您好，我是人工客服小苏，很高兴为您服务~');
+                    
+                    // 第三步：2秒后发送修改后的消息
+                    setTimeout(() => {
+                        // 修改点：将原来的两条"XXXXXX"替换为指定的一条消息
+                        addAgentMessage('非常抱歉给您带来不便！您看这样可以吗：您申请退货，然后重新下单。我们今天即为您优先发货，安排次日达快递，并全程跟进物流进度，全力保障时效！');
+                        
+                        // 第五步：添加会话结束提示
+                        setTimeout(() => {
+                            const sessionEnded = document.createElement('div');
+                            sessionEnded.className = 'session-ended-message';
+                            sessionEnded.textContent = '客服会话已结束，感谢您的咨询';
+                            chatMessages.appendChild(sessionEnded);
+                            
+                            // 滚动到底部
+                            chatMessages.scrollTop = chatMessages.scrollHeight;
+                        }, 2000);
+                        
+                        chatState = 'transfer';
+                        
+                        // 隐藏输入区域
+                        setTimeout(() => {
+                            chatInputArea.style.display = 'none';
+                        }, 2000);
+                    }, 2000);
+                }, 2000);
+            }, 2000);
+        }
+        
+        // 添加客服消息（使用ABC头像）
+        function addAgentMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', 'agent-message');
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar';
+            avatarDiv.textContent = 'ABC'; // 统一使用ABC头像
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 添加智能客服消息
+        function addBotMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', 'bot-message');
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar';
+            avatarDiv.textContent = 'ABC';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 处理用户消息
+        function processUserMessage(message) {
+            // 显示机器人正在输入
+            showTypingIndicator();
+            
+            // 根据对话状态处理回复（2秒后回复）
+            setTimeout(() => {
+                hideTypingIndicator();
+                
+                if (chatState === 'initial') {
+                    // 用户第一次提问
+                    if (message.includes('相机') || message.includes('对不上焦') || message.includes('拍照') ) {
+                        // 确保只显示一次抱歉消息
+                        if (!hasApologized) {
+                            addBotMessage('抱歉，我没有明白您的意思。');
+                            hasApologized = true;
+                        }
+                        
+                        // 自动触发转人工流程（2秒后）
+                        setTimeout(() => {
+                            transferToAgent();
+                        }, 2000);
+                        
+                        chatState = 'user_question';
+                        
+                        // 清空输入提示（不再显示预设问题）
+                        inputHint.textContent = "";
+                        inputHint.style.display = 'none';
+                    } else if (message === '转人工') {
+                        // 直接转人工
+                        transferToAgent();
+                    } else {
+                        // 添加客服回复
+                        addBotMessage('您好！请问有什么可以帮您的？');
+                        
+                        // 更新输入提示
+                        updateInputHint();
+                    }
+                } 
+                else if (chatState === 'user_question') {
+                    // 用户第二次提问
+                    if (message === '转人工') {
+                        transferToAgent();
+                    } else {
+                        // 添加客服回复（不显示抱歉消息）
+                        addBotMessage('请点击下方按钮联系人工客服');
+                        
+                        // 添加转人工按钮
+                        addTransferButton();
+                        
+                        // 更新输入提示为"转人工"
+                        inputHint.textContent = "转人工";
+                        inputHint.style.display = 'block';
+                        currentPresetIndex = presetQuestions.indexOf("转人工");
+                    }
+                }
+            }, 2000);
+        }
+        
+        // 添加消息到聊天框
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender + '-message');
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar';
+            
+            if (sender === 'user') {
+                avatarDiv.textContent = '客';
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                contentDiv.textContent = text;
+                
+                messageDiv.appendChild(avatarDiv);
+                messageDiv.appendChild(contentDiv);
+            } else if (sender === 'bot') {
+                avatarDiv.textContent = 'ABC';
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                contentDiv.textContent = text;
+                
+                messageDiv.appendChild(avatarDiv);
+                messageDiv.appendChild(contentDiv);
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 显示机器人正在输入
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 隐藏机器人正在输入
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+        
+        // 初始化事件监听器
+        function initEventListeners() {
+            // 发送按钮点击事件
+            sendBtn.addEventListener('click', sendMessage);
+            
+            // 回车键发送消息
+            userInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // 点击输入框时隐藏提示
+            userInput.addEventListener('focus', function() {
+                if (!isTransferred) {
+                    inputHint.style.opacity = '0';
+                    inputHint.style.transform = 'translateY(-50%) scale(0.9)';
+                }
+            });
+            
+            // 离开输入框时显示提示
+            userInput.addEventListener('blur', function() {
+                if (this.value === '' && !isTransferred) {
+                    inputHint.style.opacity = '1';
+                    inputHint.style.transform = 'translateY(-50%)';
+                }
+            });
+            
+            // 输入框输入时更新提示
+            userInput.addEventListener('input', function() {
+                if (this.value === '' && !isTransferred) {
+                    inputHint.style.display = 'block';
+                } else {
+                    inputHint.style.display = 'none';
+                }
+            });
+        }
+        
+        // 页面加载完成后初始化
+        window.onload = () => {
+            initEventListeners();
+            
+            // 初始滚动到底部
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        };
+    </script>
+</body>
+</html>
